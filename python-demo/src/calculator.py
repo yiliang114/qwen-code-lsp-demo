@@ -14,6 +14,10 @@ class Calculator(ABC):
     def subtract(self, a: int, b: int) -> int:
         ...
 
+    @abstractmethod
+    def multiply(self, a: int, b: int) -> int:
+        ...
+
 
 class SimpleCalculator(Calculator):
     """Simple calculator implementation."""
@@ -23,3 +27,6 @@ class SimpleCalculator(Calculator):
 
     def subtract(self, a: int, b: int) -> int:
         return a - b
+
+    def multiply(self, a: int, b: int) -> int:
+        return a * b
