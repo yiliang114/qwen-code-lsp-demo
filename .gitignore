@@ -6,3 +6,8 @@ compile_commands.json
 *.so
 *.dylib
 .DS_Store
+node_modules/
+dist/
+.venv/
+.jdtls-config/
+.jdtls-workspace/

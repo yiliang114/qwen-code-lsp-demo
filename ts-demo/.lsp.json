@@ -1,7 +1,7 @@
 {
   "typescript": {
-    "command": "typescript-language-server",
-    "args": ["--stdio"],
+    "command": "npx",
+    "args": ["typescript-language-server", "--stdio"],
     "extensionToLanguage": {
       ".ts": "typescript",
       ".tsx": "typescriptreact",

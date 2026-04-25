@@ -1,6 +1,6 @@
 {
   "python": {
-    "command": "pylsp",
+    "command": ".venv/bin/pylsp",
     "extensionToLanguage": {
       ".py": "python"
     }

@@ -9,9 +9,57 @@ Each subdirectory is a self-contained project with its own `.lsp.json` configura
 | Directory | Language | LSP Server | Build System |
 |-----------|----------|------------|--------------|
 | `cpp-demo` | C++17 | clangd | CMake |
-| `ts-demo` | TypeScript | typescript-language-server | tsc |
+| `ts-demo` | TypeScript | typescript-language-server | npm |
 | `java-demo` | Java | jdtls (Eclipse JDT LS) | — |
-| `python-demo` | Python | pylsp | — |
+| `python-demo` | Python | pylsp | venv |
+
+## Setup
+
+### One-click setup
+
+```bash
+chmod +x setup.sh && ./setup.sh
+```
+
+This will install language servers locally (where possible) and build the C++ project.
+
+### Manual setup per language
+
+**C++ (clangd)**
+```bash
+# Install clangd
+brew install llvm            # macOS
+# sudo apt install clangd    # Ubuntu
+
+# Build project and generate compile_commands.json
+cd cpp-demo
+cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build build
+```
+
+**TypeScript (typescript-language-server)**
+```bash
+cd ts-demo
+npm install   # installs typescript-language-server locally in node_modules
+```
+
+The `.lsp.json` uses `npx` to run the locally installed server — no global install needed.
+
+**Java (jdtls)**
+```bash
+# jdtls needs to be installed globally
+brew install jdtls            # macOS
+# Or download from https://download.eclipse.org/jdtls/snapshots/
+```
+
+**Python (pylsp)**
+```bash
+cd python-demo
+python3 -m venv .venv
+.venv/bin/pip install python-lsp-server
+```
+
+The `.lsp.json` uses `.venv/bin/pylsp` — no global install needed.
 
 ## Quick Start
 
@@ -31,24 +79,30 @@ Then try asking:
 
 ## LSP Configuration
 
-Each project includes a `.lsp.json` in its root. Examples:
+Each project includes a `.lsp.json` in its root. The `command` field supports:
+
+- **Bare command names** (resolved via PATH): `"command": "clangd"`
+- **Relative paths** (within project): `"command": ".venv/bin/pylsp"`
+- **Absolute paths**: `"command": "/opt/llvm/19/bin/clangd"`
+
+Examples:
 
 **C++ (clangd):**
 ```json
 {
   "cpp": {
     "command": "clangd",
-    "args": ["--background-index", "--clang-tidy"]
+    "args": ["--background-index", "--clang-tidy", "--compile-commands-dir=build"]
   }
 }
 ```
 
-**TypeScript:**
+**TypeScript (local npx):**
 ```json
 {
   "typescript": {
-    "command": "typescript-language-server",
-    "args": ["--stdio"]
+    "command": "npx",
+    "args": ["typescript-language-server", "--stdio"]
   }
 }
 ```
@@ -63,44 +117,13 @@ Each project includes a `.lsp.json` in its root. Examples:
 }
 ```
 
-**Python (pylsp):**
+**Python (local venv):**
 ```json
 {
   "python": {
-    "command": "pylsp"
+    "command": ".venv/bin/pylsp"
   }
 }
-```
-
-### Using absolute paths
-
-After the `isPathSafe` fix, you can also use absolute paths:
-
-```json
-{
-  "cpp": {
-    "command": "/opt/llvm/bin/clangd",
-    "args": ["--background-index"]
-  }
-}
-```
-
-## Prerequisites
-
-Install the language server for your target language:
-
-| Language | Install |
-|----------|---------|
-| C/C++ | `brew install llvm` (macOS) or `apt install clangd` (Linux) |
-| TypeScript | `npm install -g typescript-language-server typescript` |
-| Java | `brew install jdtls` or [download](https://projects.eclipse.org/projects/eclipse.jdt.ls) |
-| Python | `pip install python-lsp-server` |
-
-For C/C++ projects, also generate `compile_commands.json`:
-```bash
-cd cpp-demo
-cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build
 ```
 
 ## What This Tests
